@@ -23,6 +23,7 @@
         <img
             v-bind="$attrs"
             ref="imgRef"
+            :key="retryKey"
             :src="safeSrc"
             class="transition-opacity duration-200 ease-out rounded-[inherit]"
             :class="[
@@ -40,8 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { PhotoIcon } from "@heroicons/vue/24/outline";
+import { IMAGE_ERROR_TTL } from "~/composables/useImageCache";
 
 defineOptions({
     inheritAttrs: false,
@@ -81,10 +83,44 @@ const isError = ref(false);
 // 渐入只认当前 img 元素自身的 load 事件，缓存命中也统一渐入
 const revealed = ref(false);
 
-const initStatus = () => {
+// 错误态在缓存里会过期，过期后重建一次 img 元素，给它重新请求的机会
+const MAX_RETRIES = 3;
+const retryKey = ref(0);
+let retryCount = 0;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+const clearRetry = (resetCount = false) => {
+    if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+    }
+    if (resetCount) retryCount = 0;
+};
+
+const scheduleRetry = () => {
+    if (import.meta.server || retryTimer) return;
+    if (retryCount >= MAX_RETRIES) return;
+
+    retryTimer = setTimeout(() => {
+        retryTimer = null;
+        if (!isError.value) return;
+        // 只有缓存里的错误记录确实过期了才重来，否则等下一次状态变化
+        if (getStatus(safeSrc.value) !== undefined) return;
+        retryCount += 1;
+        isError.value = false;
+        isLoading.value = true;
+        revealed.value = false;
+        retryKey.value += 1;
+    }, IMAGE_ERROR_TTL);
+};
+
+// 把缓存状态同步到本地视图状态；错误态同时挂上一次“过期重试”
+const applyStatus = () => {
     const url = safeSrc.value;
     if (!url) {
         isLoading.value = false;
+        isError.value = false;
+        clearRetry(true);
         return;
     }
 
@@ -92,16 +128,18 @@ const initStatus = () => {
     if (status === "loaded") {
         isLoading.value = false;
         isError.value = false;
+        clearRetry(true);
     } else if (status === "error") {
-        isError.value = true;
         isLoading.value = false;
+        isError.value = true;
+        scheduleRetry();
     } else {
         isLoading.value = true;
         isError.value = false;
     }
 };
 
-initStatus();
+applyStatus();
 
 const errorIconSize = computed(() => {
     switch (props.spinnerSize) {
@@ -122,6 +160,7 @@ const onLoad = () => {
     if (safeSrc.value) {
         setStatus(safeSrc.value, "loaded");
     }
+    clearRetry(true);
     isLoading.value = false;
     isError.value = false;
     revealed.value = true;
@@ -134,6 +173,7 @@ const onError = () => {
     isLoading.value = false;
     isError.value = true;
     revealed.value = false;
+    scheduleRetry();
 };
 
 // SSR 水合时 load 事件可能早于监听器挂载已经触发，complete 补偿
@@ -144,40 +184,27 @@ onMounted(() => {
     }
 });
 
+onBeforeUnmount(() => {
+    clearRetry();
+});
+
 watch(
     () => safeSrc.value,
-    (newSrc) => {
+    () => {
         revealed.value = false;
-        if (!newSrc) {
-            isLoading.value = false;
-            isError.value = false;
-            return;
-        }
-
-        const status = getStatus(newSrc);
-        if (status === "loaded") {
-            isLoading.value = false;
-            isError.value = false;
-        } else if (status === "error") {
-            isLoading.value = false;
-            isError.value = true;
-        } else {
-            isLoading.value = true;
-            isError.value = false;
-        }
+        // 换了图源，旧的重试机会不沿用
+        clearRetry(true);
+        applyStatus();
     },
 );
 
 watch(
     () => (safeSrc.value ? getStatus(safeSrc.value) : undefined),
     (newStatus) => {
-        if (newStatus === "loaded") {
-            isLoading.value = false;
-            isError.value = false;
-        } else if (newStatus === "error") {
-            isLoading.value = false;
-            isError.value = true;
-        }
+        // 条目被淘汰或错误态过期后返回 undefined，此时保持现有视图，
+        // 不把已经显示出来的图退回到加载态
+        if (!newStatus) return;
+        applyStatus();
     },
 );
 </script>
