@@ -336,13 +336,24 @@ const headerStyles = computed((): CSSProperties => {
     };
 });
 
-const handleScroll = (): void => {
+const updateScrollState = (): void => {
     const scrollPosition = window.scrollY || document.documentElement.scrollTop;
     scrollDirection.value = scrollPosition > lastScrollY.value ? "down" : "up";
     lastScrollY.value = scrollPosition;
     opacity.value = easeOutCubic(Math.min(scrollPosition / 120, 1));
     showArticleTitle.value =
         navTitleBox.value.showOnScroll && scrollPosition > 120;
+};
+
+let scrollRaf = 0;
+
+// scroll 事件合帧处理
+const handleScroll = (): void => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        updateScrollState();
+    });
 };
 
 useClickAway(
@@ -433,6 +444,10 @@ onUnmounted(() => {
     window.removeEventListener("resize", scheduleRecompute);
     window.removeEventListener("resize", updateLayoutMode);
     ro?.disconnect();
+    if (scrollRaf) {
+        cancelAnimationFrame(scrollRaf);
+        scrollRaf = 0;
+    }
 });
 
 watch(

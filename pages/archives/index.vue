@@ -157,8 +157,16 @@ const searchResults = ref<Archive[]>([]);
 const searchLoading = ref(false);
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
+let searchAbort: AbortController | null = null;
+
+const cancelSearch = () => {
+    searchAbort?.abort();
+    searchAbort = null;
+};
+
 const onSearch = (val: string) => {
     if (searchTimer) clearTimeout(searchTimer);
+    cancelSearch();
 
     if (!val) {
         searchResults.value = [];
@@ -170,6 +178,9 @@ const onSearch = (val: string) => {
     searchLoading.value = true;
 
     searchTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        searchAbort = controller;
+
         try {
             const config = useRuntimeConfig();
             const apiBase =
@@ -179,14 +190,21 @@ const onSearch = (val: string) => {
             if (selectedCategory.value) {
                 url += `&taxonomy_slug=${selectedCategory.value}`;
             }
-            const res = await $fetch<{ data: Archive[] }>(url);
+            const res = await $fetch<{ data: Archive[] }>(url, {
+                signal: controller.signal,
+            });
             if (res && res.data) {
                 searchResults.value = res.data;
             }
         } catch (e) {
-            console.error("Search failed:", e);
+            if (!controller.signal.aborted) {
+                console.error("Search failed:", e);
+            }
         } finally {
-            searchLoading.value = false;
+            if (searchAbort === controller) {
+                searchAbort = null;
+                searchLoading.value = false;
+            }
         }
     }, 300);
 };
@@ -283,6 +301,7 @@ watch(selectedCategory, async (newVal) => {
         });
     }
     // Clear search state when category changes
+    cancelSearch();
     searchQuery.value = "";
     searchResults.value = [];
     searchLoading.value = false;
@@ -298,6 +317,7 @@ watch(selectedCategory, async (newVal) => {
 watch(
     cmsLocale,
     () => {
+        if (import.meta.server) return;
         getTaxonomies("/v1/taxonomies");
         loadTopArchives();
         loadArchives(currentPage.value);

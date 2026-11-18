@@ -552,10 +552,18 @@ const nextSelectPage = () => {
     }
 };
 
-let searchTimer: any = null;
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+let searchAbort: AbortController | null = null;
 const isSearchLoading = ref(false);
+
+const cancelSearch = () => {
+    searchAbort?.abort();
+    searchAbort = null;
+};
+
 const onSearch = (val: string) => {
     if (searchTimer) clearTimeout(searchTimer);
+    cancelSearch();
 
     if (!val) {
         searchResults.value = [];
@@ -566,6 +574,9 @@ const onSearch = (val: string) => {
     isSearchLoading.value = true;
 
     searchTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        searchAbort = controller;
+
         try {
             const config = useRuntimeConfig();
             const apiBase =
@@ -573,14 +584,20 @@ const onSearch = (val: string) => {
                 "https://cms.tantanchugasuki.cn/nozomi";
             const res = await $fetch<{ data: (FavItem | FavCharItem)[] }>(
                 `${apiBase}/v1/datasets/${activeTab.value}?filter[title][contains]=${encodeURIComponent(val)}&page=1&page_size=40`,
+                { signal: controller.signal },
             );
             if (res && res.data) {
                 searchResults.value = res.data;
             }
         } catch (e) {
-            console.error("Search failed:", e);
+            if (!controller.signal.aborted) {
+                console.error("Search failed:", e);
+            }
         } finally {
-            isSearchLoading.value = false;
+            if (searchAbort === controller) {
+                searchAbort = null;
+                isSearchLoading.value = false;
+            }
         }
     }, 300);
 };
@@ -675,6 +692,7 @@ watch(activeTab, (newTab) => {
         router.replace({ hash });
     }
     searchQuery.value = "";
+    cancelSearch();
     searchResults.value = [];
     isSearchLoading.value = false;
 

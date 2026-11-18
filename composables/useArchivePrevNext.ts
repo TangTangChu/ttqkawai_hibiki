@@ -1,5 +1,4 @@
 import { computed, onMounted, type Ref } from "vue";
-import { useApi } from "./useApi";
 
 type ArchiveIndexItem = {
     id: string;
@@ -10,6 +9,16 @@ type ArchiveIndexItem = {
         publish_time?: string;
     };
 };
+
+interface ArchiveIndexEnvelope {
+    code: number;
+    message?: string;
+    data: ArchiveIndexItem[];
+    meta?: {
+        current_page: number;
+        total_pages: number;
+    };
+}
 
 export type PrevNextTarget = {
     to: string;
@@ -25,8 +34,23 @@ type ArchiveIndexState = {
 
 const ARCHIVE_INDEX_STATE_KEY = "archive-index:publish-time-desc:v1";
 const PAGE_SIZE = 100;
+const DEFAULT_BASE_URL = "https://cms.tantanchugasuki.cn/nozomi";
 
 let inflight: Promise<void> | null = null;
+
+/** 拉一页归档索引（只要 publish_time） */
+const fetchIndexPage = async (
+    apiBase: string,
+    page: number,
+): Promise<ArchiveIndexEnvelope> => {
+    const envelope = await $fetch<ArchiveIndexEnvelope>(
+        `${apiBase}/v1/contents?type_slug=archive&fields=publish_time&page=${page}&page_size=${PAGE_SIZE}`,
+    );
+    if (envelope.code !== 200) {
+        throw new Error(envelope.message || "ApiError");
+    }
+    return envelope;
+};
 
 const parsePublishTime = (value: unknown): number => {
     if (typeof value !== "string") return 0;
@@ -53,8 +77,6 @@ export function useArchivePrevNext(currentSlug: Ref<string>) {
         error: null,
     }));
 
-    const { data, meta, get, error: apiError } = useApi<ArchiveIndexItem[]>();
-
     const loadIndex = async () => {
         if (state.value.loaded) return;
         if (state.value.loading && inflight) return inflight;
@@ -64,47 +86,22 @@ export function useArchivePrevNext(currentSlug: Ref<string>) {
             state.value.error = null;
 
             try {
-                const all: ArchiveIndexItem[] = [];
+                const config = useRuntimeConfig();
+                const apiBase = config.public.apiBase || DEFAULT_BASE_URL;
 
-                await get(
-                    `/v1/contents?type_slug=archive&fields=publish_time&page=1&page_size=${PAGE_SIZE}`,
+                // 第 1 页拿 total_pages，其余分页并行请求
+                const first = await fetchIndexPage(apiBase, 1);
+                const totalPages = first.meta?.total_pages ?? 1;
+                const rest = await Promise.all(
+                    Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) =>
+                        fetchIndexPage(apiBase, i + 2),
+                    ),
                 );
 
-                if (apiError.value) {
-                    const msg = (apiError.value as any)?.message;
-                    throw new Error(typeof msg === "string" ? msg : "ApiError");
-                }
-
-                if (Array.isArray(data.value)) {
-                    all.push(...data.value);
-                }
-
-                const totalPages = meta.value?.total_pages ?? 1;
-                const fetchPageSequentially = async (
-                    page: number,
-                    maxPage: number,
-                ): Promise<void> => {
-                    if (page > maxPage) return;
-
-                    await get(
-                        `/v1/contents?type_slug=archive&fields=publish_time&page=${page}&page_size=${PAGE_SIZE}`,
-                    );
-
-                    if (apiError.value) {
-                        const msg = (apiError.value as any)?.message;
-                        throw new Error(
-                            typeof msg === "string" ? msg : "ApiError",
-                        );
-                    }
-
-                    if (Array.isArray(data.value)) {
-                        all.push(...data.value);
-                    }
-
-                    await fetchPageSequentially(page + 1, maxPage);
-                };
-
-                await fetchPageSequentially(2, totalPages);
+                const all: ArchiveIndexItem[] = [
+                    ...first.data,
+                    ...rest.flatMap((page) => page.data),
+                ];
 
                 // 去重：按 slug
                 const bySlug = new Map<string, ArchiveIndexItem>();
@@ -131,7 +128,6 @@ export function useArchivePrevNext(currentSlug: Ref<string>) {
             } catch (e) {
                 const msg =
                     (e instanceof Error && e.message) ||
-                    ((apiError.value as any)?.message as string | undefined) ||
                     "Failed to load archive index";
                 state.value.error = msg;
                 state.value.items = null;

@@ -257,8 +257,39 @@ const scrollToHeading = (id: string): void => {
     activeId.value = id;
 };
 
+// 观察带：上沿留出固定 header 高度，下沿取视口 40% 处；
+// 落在带内且文档顺序最靠前的标题就是当前章节
+const HEADING_TOP_MARGIN = 96;
+const HEADING_BOTTOM_MARGIN_PERCENT = 60;
+
 // Cached heading list — re-queried only when the TOC changes, not on scroll.
 let cachedHeadings: HTMLElement[] = [];
+const visibleHeadings = new Set<Element>();
+let headingObserver: IntersectionObserver | null = null;
+
+const createHeadingObserver = (): IntersectionObserver =>
+    new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    visibleHeadings.add(entry.target);
+                } else {
+                    visibleHeadings.delete(entry.target);
+                }
+            }
+
+            const current = cachedHeadings.find((heading) =>
+                visibleHeadings.has(heading),
+            );
+            if (current) {
+                activeId.value = current.id;
+            }
+        },
+        {
+            rootMargin: `-${HEADING_TOP_MARGIN}px 0px -${HEADING_BOTTOM_MARGIN_PERCENT}% 0px`,
+            threshold: 0,
+        },
+    );
 
 const refreshHeadings = (): void => {
     const scope = getRootElement() || document;
@@ -267,24 +298,13 @@ const refreshHeadings = (): void => {
             "h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]",
         ),
     ) as HTMLElement[];
-};
 
-const updateActiveHeading = (): void => {
-    let current = "";
-    let closestDistance = Number.POSITIVE_INFINITY;
-
+    // 重建观察列表
+    if (!headingObserver) return;
+    visibleHeadings.clear();
+    headingObserver.disconnect();
     for (const heading of cachedHeadings) {
-        const rect = heading.getBoundingClientRect();
-        const distance = Math.abs(rect.top - 100);
-
-        if (rect.top <= 120 && distance < closestDistance) {
-            closestDistance = distance;
-            current = heading.id;
-        }
-    }
-
-    if (current) {
-        activeId.value = current;
+        headingObserver.observe(heading);
     }
 };
 
@@ -295,25 +315,27 @@ const onScroll = (): void => {
     scrollRaf = requestAnimationFrame(() => {
         scrollRaf = 0;
         showBackToTop.value = window.scrollY > 400;
-        updateActiveHeading();
     });
 };
 
 onMounted(() => {
     if (props.isMobile) return;
 
+    headingObserver = createHeadingObserver();
     window.addEventListener("scroll", onScroll, { passive: true });
 
     setTimeout(() => {
         isTocVisible.value = true;
         refreshHeadings();
-        updateActiveHeading();
     }, 300);
 });
 
 onUnmounted(() => {
     if (props.isMobile) return;
     window.removeEventListener("scroll", onScroll);
+    headingObserver?.disconnect();
+    headingObserver = null;
+    visibleHeadings.clear();
     if (scrollRaf) {
         cancelAnimationFrame(scrollRaf);
         scrollRaf = 0;
@@ -326,7 +348,6 @@ watch(
         if (props.isMobile) return;
         setTimeout(() => {
             refreshHeadings();
-            updateActiveHeading();
         }, 100);
     },
 );

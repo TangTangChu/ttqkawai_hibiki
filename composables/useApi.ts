@@ -114,19 +114,20 @@ export function useApi<T>(
         response.value.loading = true;
         response.value.error = null;
 
+        // 带 body 的请求才发 Content-Type
+        const headers: Record<string, string> = {};
+        if (options.body !== undefined) {
+            headers["Content-Type"] = "application/json";
+        }
+        if (requestUserAgent) {
+            headers["User-Agent"] = requestUserAgent;
+        }
+
         return fetch(
             `${baseURL}${endpoint}`,
             Object.assign({}, options, {
                 signal: activeController.signal,
-                headers: Object.assign(
-                    {
-                        "Content-Type": "application/json",
-                        ...(requestUserAgent
-                            ? { "User-Agent": requestUserAgent }
-                            : {}),
-                    },
-                    options.headers,
-                ),
+                headers: Object.assign(headers, options.headers),
             }),
         )
             .then((res) => {

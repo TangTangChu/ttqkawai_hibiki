@@ -110,24 +110,40 @@ const emit = defineEmits<{
     (e: "page-change", page: number): void;
 }>();
 
-const windowWidth = ref(0);
-const isMobile = computed(() => windowWidth.value < 640);
+// 两个断点：<640 决定省略策略，<400 降级为数字输入
+const MOBILE_QUERY = "(max-width: 639px)";
+const NARROW_QUERY = "(max-width: 399px)";
+
+// 首帧按窄屏渲染，挂载后按实际视口校正
+const isMobile = ref(true);
+const isNarrow = ref(true);
+
+let mobileQuery: MediaQueryList | null = null;
+let narrowQuery: MediaQueryList | null = null;
+
 const useNarrowLayout = computed(() => {
     if (props.layout === "compact") return true;
-    return windowWidth.value < 400;
+    return isNarrow.value;
 });
 
-const updateWidth = () => {
-    windowWidth.value = window.innerWidth;
+const syncMediaQueries = (): void => {
+    isMobile.value = mobileQuery?.matches ?? true;
+    isNarrow.value = narrowQuery?.matches ?? true;
 };
 
 onMounted(() => {
-    updateWidth();
-    window.addEventListener("resize", updateWidth);
+    mobileQuery = window.matchMedia(MOBILE_QUERY);
+    narrowQuery = window.matchMedia(NARROW_QUERY);
+    syncMediaQueries();
+    mobileQuery.addEventListener("change", syncMediaQueries);
+    narrowQuery.addEventListener("change", syncMediaQueries);
 });
 
 onUnmounted(() => {
-    window.removeEventListener("resize", updateWidth);
+    mobileQuery?.removeEventListener("change", syncMediaQueries);
+    narrowQuery?.removeEventListener("change", syncMediaQueries);
+    mobileQuery = null;
+    narrowQuery = null;
 });
 
 const displayPages = computed((): Array<number | "ellipsis"> => {
