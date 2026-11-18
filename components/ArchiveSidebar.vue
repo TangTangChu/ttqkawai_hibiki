@@ -389,12 +389,12 @@ watch(
     transform: none !important;
 }
 
-.archive-sidebar-container.is-expanded {
+.desktop-instance.is-expanded {
     width: 18rem;
 }
 
-.archive-sidebar-container.is-collapsed,
-.archive-sidebar-container.no-toc {
+.desktop-instance.is-collapsed,
+.desktop-instance.no-toc {
     width: 3.5rem;
 }
 
@@ -414,13 +414,13 @@ watch(
     padding: 0;
 }
 
-.is-expanded .archive-sidebar-sticky {
+.desktop-instance.is-expanded .archive-sidebar-sticky {
     padding-left: 1rem;
     padding-right: 1rem;
 }
 
-.is-collapsed .archive-sidebar-sticky,
-.no-toc .archive-sidebar-sticky {
+.desktop-instance.is-collapsed .archive-sidebar-sticky,
+.desktop-instance.no-toc .archive-sidebar-sticky {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
 }
