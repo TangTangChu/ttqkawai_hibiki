@@ -26,7 +26,7 @@
         </div>
         <div v-if="searchQuery" class="min-h-100">
             <div v-if="searchLoading" class="flex justify-center py-12">
-                <AnriSpinner class="w-8 h-8 text-primary" />
+                <AnriSpinner />
             </div>
             <ul v-else-if="searchResults.length > 0" class="space-y-4">
                 <ArticleBlock

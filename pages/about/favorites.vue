@@ -53,29 +53,20 @@
             </AnriAlert>
 
             <div class="min-h-100">
-                <div
-                    v-if="
-                        (loading || isSearchLoading) && displayData.length === 0
-                    "
-                    class="flex justify-center py-12"
-                >
-                    <AnriSpinner class="w-8 h-8 text-primary" />
+                <div v-if="isInitialLoading" class="flex justify-center py-12">
+                    <AnriSpinner />
                 </div>
 
                 <ErrorDisplay v-else-if="error" :error="error" />
 
-                <div v-else-if="displayData.length > 0">
+                <div v-else-if="hasData">
                     <div
                         v-if="activeTab === 'fav_char' && !searchQuery"
                         class="flex flex-col items-center"
                     >
                         <div class="w-full flex justify-center mb-6 min-h-16">
-                            <AnriSpinner
-                                v-if="isCharListLoading"
-                                class="w-5 h-5 text-primary my-auto"
-                            />
                             <div
-                                v-else-if="charListCache.length > 0"
+                                v-if="charListCache.length > 0"
                                 class="w-full flex items-stretch justify-center gap-1.5 sm:gap-2"
                             >
                                 <AnriButton
@@ -500,6 +491,13 @@ const playMusic = (item: FavItem) => {
 const charListCache = ref<{ label: string; value: number }[]>([]);
 const isCharListLoading = ref(false);
 
+const hasData = computed(() => displayData.value.length > 0);
+const isInitialLoading = computed(
+    () =>
+        (loading.value || isSearchLoading.value || isCharListLoading.value) &&
+        !hasData.value,
+);
+
 // 顶部角色 select 内部分页：固定每页展示的角色名数量，避免角色一多撑爆顶部
 // 窄屏（竖屏手机）下每页少放几个名字，减少换行行数
 const CHAR_SELECT_PAGE_SIZE = 10;
@@ -698,7 +696,6 @@ watch(activeTab, (newTab) => {
 
     const savedPage = tabPages.value[newTab] || 1;
     if (newTab === "fav_char") {
-        fetchCharList();
         syncCharSelectPage(savedPage);
     }
     const cachedData = tabDataCache.value[newTab]?.[savedPage];
@@ -722,10 +719,6 @@ onMounted(() => {
         activeTab.value = hashTab;
     } else {
         fetchData(1);
-    }
-
-    if (activeTab.value === "fav_char") {
-        fetchCharList();
     }
 
     charSizeQuery = window.matchMedia("(max-width: 639px)");
