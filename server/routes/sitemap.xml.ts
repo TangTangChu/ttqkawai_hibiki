@@ -1,8 +1,8 @@
 interface ArchiveEntry {
     slug: string;
+    // 公共 API 的内容 data 里只有 publish_time，没有 updated_at
     data?: {
         publish_time?: string;
-        updated_at?: string;
     };
 }
 
@@ -105,9 +105,7 @@ const collectArchives = async (
             seen.add(entry.slug);
             result.push({
                 loc: `/archives/${entry.slug}`,
-                lastmod:
-                    toIsoDate(entry.data?.updated_at) ||
-                    toIsoDate(entry.data?.publish_time),
+                lastmod: toIsoDate(entry.data?.publish_time),
                 changefreq: "monthly",
                 priority: 0.6,
             });

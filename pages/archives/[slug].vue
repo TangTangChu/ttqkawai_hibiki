@@ -161,10 +161,9 @@ if (import.meta.server) {
     void loadArchive();
 }
 
-const i18nFallback = computed(() => {
-    const m = meta.value as unknown as ExtendedApiMeta | undefined;
-    return m?.i18n;
-});
+const i18nFallback = computed(
+    () => (meta.value as ExtendedApiMeta | undefined)?.i18n,
+);
 
 const getLangName = (code?: string): string => {
     if (!code) return "";
