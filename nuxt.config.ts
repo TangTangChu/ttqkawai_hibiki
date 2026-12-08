@@ -2,6 +2,10 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
     compatibilityDate: "2025-07-15",
     devtools: { enabled: true },
+    experimental: {
+        // 启用 i18n differentDomains 时需改回 false
+        staticRoutes: true,
+    },
     css: ["~/assets/css/main.css"],
     runtimeConfig: {
         public: {
