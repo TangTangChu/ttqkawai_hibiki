@@ -21,7 +21,7 @@ import {
     codeCopyPlugin,
     detailsTogglePlugin,
 } from "~/utils/markdown/plugins";
-import AnriAlert from "~/components/AnriAlert.vue";
+import { AnriAlert } from "anri-ui";
 import BilibiliEmbed from "~/components/mdc/BilibiliEmbed.vue";
 import Katex from "~/components/mdc/Katex.vue";
 import MdFigure from "~/components/mdc/MdFigure.vue";

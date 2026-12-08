@@ -16,7 +16,9 @@
             "copy": "コードをコピー",
             "expand": "展開",
             "collapse": "折りたたむ",
-            "close": "閉じる"
+            "close": "閉じる",
+            "clear": "クリア",
+            "toggleTheme": "テーマ切り替え"
         },
         "label": {
             "error": "エラーが発生しました",
@@ -41,6 +43,12 @@
             "backToHome": "おうちへ帰る",
             "noMore": "もうないよ〜",
             "viewDetails": "詳細を見る"
+        },
+        "lightbox": {
+            "prev": "前の画像",
+            "next": "次の画像",
+            "zoom": "ホイールでズーム",
+            "pan": "ホイールでスクロール"
         }
     },
     "menu": {

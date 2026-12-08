@@ -16,7 +16,9 @@
             "copy": "Copy code",
             "expand": "Expand",
             "collapse": "Collapse",
-            "close": "Close"
+            "close": "Close",
+            "clear": "Clear",
+            "toggleTheme": "Toggle theme"
         },
         "label": {
             "error": "Error",
@@ -41,6 +43,12 @@
             "backToHome": "Back to Home",
             "noMore": "No more items~",
             "viewDetails": "View Details"
+        },
+        "lightbox": {
+            "prev": "Previous image",
+            "next": "Next image",
+            "zoom": "Wheel to zoom",
+            "pan": "Wheel to pan"
         }
     },
     "menu": {

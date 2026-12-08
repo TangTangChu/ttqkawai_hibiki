@@ -49,7 +49,7 @@ export default defineNuxtConfig({
             },
         },
     },
-    modules: ["@nuxtjs/i18n", "@nuxtjs/mdc"],
+    modules: ["@nuxtjs/i18n", "@nuxtjs/mdc", "anri-ui/nuxt"],
     mdc: {
         highlight: {
             noApiRoute: true,

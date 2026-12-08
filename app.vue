@@ -1,10 +1,44 @@
 <script setup lang="ts">
 import { useHead } from "#imports";
 import { useI18n } from "vue-i18n";
+import { provideAnriLabels } from "anri-ui";
 import { SITE_NAME } from "~/utils/seo";
 
 const { t, locale, locales } = useI18n();
 const config = useRuntimeConfig();
+
+// anri-ui 组件的内置文案统一取站点语言包，随 locale 切换自动更新。
+provideAnriLabels(
+    computed(() => ({
+        close: t("common.action.close"),
+        clear: t("common.action.clear"),
+        search: t("common.action.search"),
+        loading: t("common.label.loading"),
+        switchLanguage: t("common.action.switchLanguage"),
+        toggleTheme: t("common.action.toggleTheme"),
+        pagination: {
+            nav: t("common.label.pagination"),
+            prev: t("common.label.prevPage"),
+            next: t("common.label.nextPage"),
+            page: (page: number) => t("common.label.page", { page }),
+        },
+        loadMore: {
+            loadMore: t("common.action.loadMore"),
+            noMore: t("common.label.noMore"),
+        },
+        prevNext: {
+            nav: t("common.label.prevNextNav"),
+            prev: t("common.action.prevContent"),
+            next: t("common.action.nextContent"),
+        },
+        lightbox: {
+            prev: t("common.lightbox.prev"),
+            next: t("common.lightbox.next"),
+            zoom: t("common.lightbox.zoom"),
+            pan: t("common.lightbox.pan"),
+        },
+    })),
+);
 
 const htmlLang = computed(() => {
     const current = (locales.value as { code: string; iso: string }[]).find(
@@ -42,7 +76,7 @@ useHead({
     <div class="contents">
         <NuxtLayout>
             <NuxtRouteAnnouncer />
-            <AnriPageTransition />
+            <PageTransition />
             <NuxtPage />
             <AnriLightbox />
         </NuxtLayout>

@@ -85,7 +85,6 @@ import { useI18n } from "vue-i18n";
 import { useNavTitle } from "~/composables/useNavTitle";
 import { projects } from "~/data/projects";
 import { CodeBracketIcon, RocketLaunchIcon } from "@heroicons/vue/24/outline";
-import AnriTooltip from "~/components/AnriTooltip.vue";
 
 const { t } = useI18n();
 const { reset: resetNavTitle } = useNavTitle();

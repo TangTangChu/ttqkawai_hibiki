@@ -1,18 +1,16 @@
 @import "tailwindcss";
+@import "anri-ui/style.css";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * 本站独有的语义色映射；primary、secondary、surface 等通用 token
+ * 由 anri-ui 的 theme.css 提供。
+ */
 @theme {
-    --color-primary: var(--primary);
-    --color-on-primary: var(--on-primary);
     --color-primary-container: var(--primary-container);
     --color-primary-muted: var(--primary-muted);
-    --color-secondary: var(--secondary);
     --color-tertiary: var(--tertiary);
-    --color-background: var(--background);
-    --color-on-background: var(--on-background);
-    --color-surface: var(--surface);
-    --color-on-surface: var(--on-surface);
-    --color-surface-container: var(--surface-container);
 }
 
 @layer base {
@@ -26,6 +24,9 @@
         --on-background: #333333;
         --surface: #fcfcfc;
         --on-surface: #333333;
+        --success: #4cd48a;
+        --warning: oklch(64.6% 0.222 41.116);
+        --error: #fe728a;
 
         --primary-muted: color-mix(in srgb, var(--primary) 8%, var(--surface));
         --surface-container: color-mix(in srgb,
@@ -43,6 +44,10 @@
         --on-background: #f4f0f1;
         --surface: #262325;
         --on-surface: #f4f0f1;
+
+        --success: #4cc785;
+        --warning: oklch(75% 0.183 55.934);
+        --error: #ea647a;
 
         --primary-muted: color-mix(in srgb, var(--primary) 12%, var(--surface));
         --surface-container: color-mix(in srgb,

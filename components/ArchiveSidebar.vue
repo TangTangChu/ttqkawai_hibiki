@@ -318,12 +318,24 @@ const onScroll = (): void => {
     });
 };
 
+// 视口进入桌面宽度时关闭底部抽屉。
+const DESKTOP_QUERY = "(min-width: 1024px)";
+let desktopQuery: MediaQueryList | null = null;
+
+const closeDrawerOnDesktop = (event: MediaQueryListEvent): void => {
+    if (event.matches) {
+        isMobileDrawerOpen.value = false;
+    }
+};
+
 onMounted(() => {
     if (props.isMobile) return;
 
     headingObserver = createHeadingObserver();
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    desktopQuery = window.matchMedia(DESKTOP_QUERY);
+    desktopQuery.addEventListener("change", closeDrawerOnDesktop);
     setTimeout(() => {
         isTocVisible.value = true;
         refreshHeadings();
@@ -334,6 +346,8 @@ onUnmounted(() => {
     if (props.isMobile) return;
     window.removeEventListener("scroll", onScroll);
     headingObserver?.disconnect();
+    desktopQuery?.removeEventListener("change", closeDrawerOnDesktop);
+    desktopQuery = null;
     headingObserver = null;
     visibleHeadings.clear();
     if (scrollRaf) {

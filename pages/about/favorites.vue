@@ -107,7 +107,7 @@
                                 </AnriButton>
                             </div>
                         </div>
-                        <AnriCharCard
+                        <CharCard
                             v-for="item in displayData"
                             :key="item.id"
                             :char="item as FavCharItem"
@@ -298,16 +298,8 @@ import {
     ChevronLeftIcon,
     ChevronRightIcon,
 } from "@heroicons/vue/24/outline";
-import AnriButton from "~/components/AnriButton.vue";
-import AnriSelect from "~/components/AnriSelect.vue";
-import AnriDialog from "~/components/AnriDialog.vue";
-import AnriSelector from "~/components/AnriSelector.vue";
-import AnriInput from "~/components/AnriInput.vue";
-import AnriPagination from "~/components/AnriPagination.vue";
-import AnriSpinner from "~/components/AnriSpinner.vue";
-import AnriTooltip from "~/components/AnriTooltip.vue";
-import AnriCharCard from "~/components/AnriCharCard.vue";
-import AnriAlert from "~/components/AnriAlert.vue";
+import { useImageCache } from "anri-ui";
+import CharCard from "~/components/CharCard.vue";
 import type { FavItem, FavCharItem } from "~/types/record";
 const { t } = useI18n();
 const { reset: resetNavTitle } = useNavTitle();

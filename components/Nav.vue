@@ -192,9 +192,17 @@
                     <div
                         class="ml-2 flex min-w-0 shrink-0 items-center gap-1 sm:gap-2"
                     >
-                        <AnriThemeToggle />
+                        <AnriThemeToggle
+                            :is-dark="isDark"
+                            @toggle="toggleTheme"
+                        />
 
-                        <AnriLocaleSelect class="shrink-0" />
+                        <AnriLocaleSelect
+                            :model-value="locale"
+                            :locales="localeOptions"
+                            class="shrink-0"
+                            @update:model-value="switchLocale"
+                        />
 
                         <button
                             v-if="!isWideLayout"
@@ -262,14 +270,25 @@ import {
     EllipsisHorizontalIcon,
     XMarkIcon,
 } from "@heroicons/vue/24/outline";
-import AnriLocaleSelect from "~/components/AnriLocaleSelect.vue";
-import AnriThemeToggle from "~/components/AnriThemeToggle.vue";
+import { useClickAway } from "anri-ui";
 import { menu, type MenuItem } from "~/data/menu";
-import { useClickAway } from "~/composables/useClickAway";
+import useTheme from "~/composables/useTheme";
 import { useNavTitle } from "~/composables/useNavTitle";
 
 const route = useRoute();
 const { navTitleBox, reset: resetNavTitle } = useNavTitle();
+const { isDark, toggleTheme } = useTheme();
+const { locale, locales, setLocale } = useI18n();
+
+const localeOptions = computed(() =>
+    (locales.value as { code: string; name: string }[]).map(
+        ({ code, name }) => ({ code, name }),
+    ),
+);
+
+const switchLocale = (code: string): void => {
+    void setLocale(code as "zh" | "en" | "ja");
+};
 
 const headerRef = ref<HTMLElement | null>(null);
 const centerColRef = ref<HTMLElement | null>(null);

@@ -22,7 +22,7 @@
 
 - **Primary (粉红色系)** / **Secondary (浅蓝色系)** / **Tertiary (亮黄色系)**。
 - 广泛使用 CSS Color-mix 打造的衍生背景色：例如 `--primary-muted` 和 `--surface-container`，为非交互状态提供极其柔和的底部色垫。
-- `AnriAlert` 的告警色（succ / danger / warn）是体系外颜色的唯一例外。
+- `AnriAlert` 的告警色取自语义 token `--success`、`--warning`、`--error`，色值在 `assets/css/main.css` 的 `:root` 与 `.dark` 中定义。
 - 严禁用外显的大梯度渐变色 (Gradients)，以及擅自新增未包含在体系内的色值。
 
 ### 2. 半透明背景色块 (Translucent Block Stacking)
@@ -70,7 +70,7 @@
 
 ### 3. 媒体与面板空间过渡 (Transform & Pop)
 
-- **图片过渡**：`AnriCharCard` 不做悬浮缩放，`duration-500 ease-out` 只用于台词切换时的高度过渡（`transition-[height]`）。
+- **图片过渡**：`CharCard` 不做悬浮缩放，`duration-500 ease-out` 只用于台词切换时的高度过渡（`transition-[height]`）。
 - **组件入退场 (Pop-ins)**：
   下拉框、图片面板必须使用非对称的时间落差：
     - 入场：`duration-200 ease-out` 配合 `scale-95 opacity-0 => scale-100 opacity-100`。
@@ -80,7 +80,7 @@
 
 ### 1. 组件与图标 (Components & Icons)
 
-- **公共组件层**：前缀 `Anri*` 是纯粹无业务语义的 UI 组件。严禁在其内部塞入业务判断、预置文案。严禁用它的时候在外面再套一层 `style` 进行二次覆盖或破坏其一致性。
+- **公共组件层**：`Anri*` 前缀的组件来自 `anri-ui` 组件库，本站不维护副本；业务判断与预置文案不得写进这些组件，也不得用外层 `style` 二次覆盖其样式；组件内置文案由 `app.vue` 的 `provideAnriLabels` 注入语言包。本地组件不带 `Anri` 前缀（如 `CharCard`、`PageTransition`）。
 - **图标**：全站必须统一使用 `Heroicons` 库，禁止随意引入或重复造属于其他风格的图标。业务相同逻辑已经在公共组件里写了，业务层禁止再起一套方案自己拼装。
 
 ### 2. 横纵架构与间距 (Layout)

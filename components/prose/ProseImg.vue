@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue";
-import { useImageViewer } from "~/composables/useImageViewer";
+import { useImageViewer } from "anri-ui";
 
 const props = defineProps<{
     src?: string;

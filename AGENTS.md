@@ -19,3 +19,9 @@ CMS API参考`Public_API.md`！
 ## 编码注意
 
 - 如果当前开发环境为Windows，则禁止使用pnpm build测试
+
+## 公共组件库
+
+- 通用 UI 组件来自 `anri-ui` 组件库（通过 `anri-ui/nuxt` 模块注册），本仓库不再新增 `Anri*` 组件；
+- 组件内置文案由 `app.vue` 的 `provideAnriLabels` 注入语言包，新增文案先写进 `i18n/locales`；
+- 非通用的本站组件不带 `Anri` 前缀（如 `CharCard`、`PageTransition`）。
