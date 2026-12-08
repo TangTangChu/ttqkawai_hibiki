@@ -59,5 +59,17 @@ export const friends: FriendLink[] = [
         description: "计算机协会",
         url: "https://www.jxufe-cs.top/",
         avatar: "https://csec.jxufe.edu.cn/avatar/jsjxh.webp",
-    }
+    },
+    {
+        name: "Litianci",
+        description: "记录每一次成长，把代码写成诗。",
+        url: "https://cdn.litianci.cn/",
+        avatar: "https://cdn.litianci.cn/assets/images/20261128-042304-0beacbc6.jpg",
+    },
+    {
+        name: "Hinako_Yaotose",
+        description: "具有犟人精神的安东星人",
+        url: "https://hinakoyaotose.github.io/HinakoYaotoseWeb.github.io/",
+        avatar: "https://hinakoyaotose.github.io/HinakoYaotoseWeb.github.io/rsc/img/Hinako.jpg",
+    },
 ];
