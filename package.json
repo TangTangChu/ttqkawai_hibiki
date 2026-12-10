@@ -16,7 +16,7 @@
         "@nuxtjs/i18n": "10.8.0",
         "@nuxtjs/mdc": "0.23.4",
         "@tailwindcss/vite": "^4.3.3",
-        "anri-ui": "github:TangTangChu/anri-ui#main",
+        "anri-ui": "github:TangTangChu/anri-ui#v0.5.0",
         "isbot": "^5.2.1",
         "katex": "^0.17.0",
         "nuxt": "^4.7.1",

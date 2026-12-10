@@ -26,6 +26,7 @@
         --on-surface: #333333;
         --success: #4cd48a;
         --warning: oklch(64.6% 0.222 41.116);
+        --warning-container: oklch(70.5% 0.213 47.604);
         --error: #fe728a;
 
         --primary-muted: color-mix(in srgb, var(--primary) 8%, var(--surface));

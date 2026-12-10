@@ -21,8 +21,8 @@ importers:
         specifier: ^4.3.3
         version: 4.3.3(vite@8.4.1)
       anri-ui:
-        specifier: github:TangTangChu/anri-ui#main
-        version: https://codeload.github.com/TangTangChu/anri-ui/tar.gz/863080011e89dafd90d1d73a84ad0ac9598bc677(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(6a91eddc0afc394368d0bc6413a7f92a))(oxc-parser@0.159.0)(rolldown@1.3.4)(tailwindcss@4.3.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1))(vue-router@5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1)(vue@3.5.47(typescript@6.0.3)))(vue@3.5.47(typescript@6.0.3))
+        specifier: github:TangTangChu/anri-ui#v0.5.0
+        version: https://codeload.github.com/TangTangChu/anri-ui/tar.gz/8c8ade2721c78ee1bda5aff55d0c802eb1ecaf1a(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(6a91eddc0afc394368d0bc6413a7f92a))(oxc-parser@0.159.0)(rolldown@1.3.4)(tailwindcss@4.3.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1))(vue-router@5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1)(vue@3.5.47(typescript@6.0.3)))(vue@3.5.47(typescript@6.0.3))
       isbot:
         specifier: ^5.2.1
         version: 5.2.1
@@ -2243,9 +2243,9 @@ packages:
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
-  anri-ui@https://codeload.github.com/TangTangChu/anri-ui/tar.gz/863080011e89dafd90d1d73a84ad0ac9598bc677:
-    resolution: {gitHosted: true, integrity: sha512-JC9UE+6oO+CAzUhvekgqJFucUox3Gf+JI4fDMAPgBZKSAaE9QSCpJpDW55D0FBI2oOWG8+Ac8Uu5jA3TQjXVAg==, tarball: https://codeload.github.com/TangTangChu/anri-ui/tar.gz/863080011e89dafd90d1d73a84ad0ac9598bc677}
-    version: 0.4.2
+  anri-ui@https://codeload.github.com/TangTangChu/anri-ui/tar.gz/8c8ade2721c78ee1bda5aff55d0c802eb1ecaf1a:
+    resolution: {gitHosted: true, integrity: sha512-qcuUrl14cuL98DQVnHOZXql9pD8Ajr3LsfHGVpvoCEA2NQBYihZUj4j+hDo4yZvzIoOmvLHgF/l9MZkO6exwiA==, tarball: https://codeload.github.com/TangTangChu/anri-ui/tar.gz/8c8ade2721c78ee1bda5aff55d0c802eb1ecaf1a}
+    version: 0.5.0
     engines: {node: '>=24'}
     peerDependencies:
       nuxt: ^4.0.0
@@ -7035,7 +7035,7 @@ snapshots:
       uri-js: 4.4.1
     optional: true
 
-  anri-ui@https://codeload.github.com/TangTangChu/anri-ui/tar.gz/863080011e89dafd90d1d73a84ad0ac9598bc677(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(6a91eddc0afc394368d0bc6413a7f92a))(oxc-parser@0.159.0)(rolldown@1.3.4)(tailwindcss@4.3.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1))(vue-router@5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1)(vue@3.5.47(typescript@6.0.3)))(vue@3.5.47(typescript@6.0.3)):
+  anri-ui@https://codeload.github.com/TangTangChu/anri-ui/tar.gz/8c8ade2721c78ee1bda5aff55d0c802eb1ecaf1a(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.1(6a91eddc0afc394368d0bc6413a7f92a))(oxc-parser@0.159.0)(rolldown@1.3.4)(tailwindcss@4.3.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1))(vue-router@5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1)(vue@3.5.47(typescript@6.0.3)))(vue@3.5.47(typescript@6.0.3)):
     dependencies:
       '@floating-ui/vue': 2.0.1(vue@3.5.47(typescript@6.0.3))
       '@heroicons/vue': 2.2.0(vue@3.5.47(typescript@6.0.3))
