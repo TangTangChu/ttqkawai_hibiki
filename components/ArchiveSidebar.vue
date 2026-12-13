@@ -5,7 +5,6 @@
             isMobile
                 ? 'flex flex-col w-full mobile-instance'
                 : 'hidden lg:block shrink-0 desktop-instance',
-            isMobile || isTocVisible ? 'is-visible' : 'is-hidden',
             !isMobile && isCollapsed ? 'is-collapsed' : 'is-expanded',
             hasToc ? 'has-toc' : 'no-toc',
         ]"
@@ -133,7 +132,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import {
+    ref,
+    computed,
+    nextTick,
+    onMounted,
+    onUnmounted,
+    watch,
+} from "vue";
 import {
     ArrowUpIcon,
     ChevronDoubleLeftIcon,
@@ -161,7 +167,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const isCollapsed = ref(false);
-const isTocVisible = ref(false);
 const showBackToTop = ref(false);
 const isMobileDrawerOpen = ref(false);
 
@@ -171,8 +176,15 @@ const toggleCollapse = () => {
     isCollapsed.value = !isCollapsed.value;
 };
 
+const prefersReducedMotion = (): boolean =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
 };
 
 const handleTocClick = (id: string) => {
@@ -237,21 +249,15 @@ const scrollToHeading = (id: string): void => {
     if (!id) return;
 
     const rootElement = getRootElement();
-    const scopedTarget = rootElement
-        ? rootElement.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
-        : null;
-    const target = scopedTarget || document.getElementById(id);
+    const target =
+        rootElement?.querySelector<HTMLElement>(`#${CSS.escape(id)}`) ??
+        document.getElementById(id);
 
     if (!target) return;
 
-    const header = document.querySelector("header");
-    const headerHeight = header ? header.offsetHeight : 80;
-    const elementPosition = target.getBoundingClientRect().top + window.scrollY;
-    const targetPosition = elementPosition - headerHeight;
-
-    window.scrollTo({
-        top: targetPosition,
-        behavior: "smooth",
+    target.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
     });
 
     activeId.value = id;
@@ -336,10 +342,8 @@ onMounted(() => {
 
     desktopQuery = window.matchMedia(DESKTOP_QUERY);
     desktopQuery.addEventListener("change", closeDrawerOnDesktop);
-    setTimeout(() => {
-        isTocVisible.value = true;
-        refreshHeadings();
-    }, 300);
+
+    void nextTick(refreshHeadings);
 });
 
 onUnmounted(() => {
@@ -387,20 +391,33 @@ watch(
     }
 }
 
-.archive-sidebar-container.is-hidden {
-    opacity: 0;
-    transform: translateX(1rem);
-}
-
-.archive-sidebar-container.is-visible {
-    opacity: 1;
-    transform: translateX(0);
-}
-
 .archive-sidebar-container.mobile-instance {
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
+}
+
+@starting-style {
+    .archive-sidebar-container:not(.mobile-instance) {
+        opacity: 0;
+        transform: translateX(1rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .archive-sidebar-container,
+    .desktop-instance .archive-sidebar-sticky,
+    .sidebar-tools,
+    .tool-button,
+    .fab-button,
+    .tool-pop-enter-active,
+    .tool-pop-leave-active,
+    .toc-fade-enter-active,
+    .toc-fade-leave-active,
+    .fab-pop-enter-active,
+    .fab-pop-leave-active {
+        transition: none;
+    }
 }
 
 .desktop-instance.is-expanded {
@@ -524,7 +541,7 @@ watch(
     color: color-mix(in srgb, var(--on-surface) 70%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 2px 16px 0 rgba(113, 93, 84, 0.06);
+    box-shadow: var(--shadow-float, 0 2px 16px 0 rgba(113, 93, 84, 0.06));
     cursor: pointer;
     transition:
         color 0.2s ease-out,

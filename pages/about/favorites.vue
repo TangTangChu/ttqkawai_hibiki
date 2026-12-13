@@ -4,7 +4,7 @@
     >
         <header class="text-center mb-12">
             <h1
-                class="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl"
+                class="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl text-balance"
             >
                 {{ t("menu.favorites") }}
             </h1>
@@ -124,7 +124,7 @@
                             class="w-full h-full"
                         >
                             <div
-                                class="relative flex flex-col h-full gap-2 cursor-pointer rounded-xl p-3 transition-colors duration-200 ease-out hover:bg-on-background/5 group"
+                                class="relative flex flex-col h-full gap-2 cursor-pointer rounded-xl p-3 transition-colors duration-200 ease-out hover:bg-on-background/5 group cv-auto-tall"
                                 @click="openDialog(item as FavItem)"
                             >
                                 <div

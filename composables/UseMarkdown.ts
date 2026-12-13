@@ -18,7 +18,6 @@ import {
     highlightPlugin,
     mathPlugin,
     subSupPlugin,
-    codeCopyPlugin,
     detailsTogglePlugin,
 } from "~/utils/markdown/plugins";
 import { AnriAlert } from "anri-ui";
@@ -47,7 +46,6 @@ export const markdownPlugins: MarkdownPlugin[] = [
     highlightPlugin,
     mathPlugin,
     subSupPlugin,
-    codeCopyPlugin,
     detailsTogglePlugin,
 ];
 

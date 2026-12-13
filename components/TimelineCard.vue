@@ -1,6 +1,6 @@
 <template>
     <div
-        class="group relative flex w-full flex-col gap-4 rounded-xl p-4 md:flex-row md:gap-6 md:p-6 transition-colors duration-200 ease-out hover:bg-on-background/5 mb-2 last:mb-0"
+        class="group relative flex w-full flex-col gap-4 rounded-xl p-4 md:flex-row md:gap-6 md:p-6 transition-colors duration-200 ease-out hover:bg-on-background/5 mb-2 last:mb-0 cv-auto"
     >
         <div
             class="flex shrink-0 flex-row items-center gap-3 md:w-32 md:flex-col md:items-start md:gap-1.5 md:pt-1"

@@ -13,47 +13,40 @@
     --color-tertiary: var(--tertiary);
 }
 
+/* light-dark() 按 anri-ui 在 :root / .dark 上声明的 color-scheme 取值 */
 @layer base {
     :root {
-        --primary: #ff8fa3;
+        --primary: light-dark(#ff8fa3, #d94b68);
         --on-primary: #ffffff;
-        --primary-container: #ffe4e6;
-        --secondary: #74d2fc;
-        --tertiary: #ffe179;
-        --background: #ffffff;
-        --on-background: #333333;
-        --surface: #fcfcfc;
-        --on-surface: #333333;
-        --success: #4cd48a;
-        --warning: oklch(64.6% 0.222 41.116);
+        --primary-container: light-dark(#ffe4e6, #5c1a26);
+        --secondary: light-dark(#74d2fc, #3898c6);
+        --tertiary: light-dark(#ffe179, #cdae3d);
+        --background: light-dark(#ffffff, #1c1a1b);
+        --on-background: light-dark(#333333, #f4f0f1);
+        --surface: light-dark(#fcfcfc, #262325);
+        --on-surface: light-dark(#333333, #f4f0f1);
+        --success: light-dark(#4cd48a, #4cc785);
+        --warning: light-dark(
+            oklch(64.6% 0.222 41.116),
+            oklch(75% 0.183 55.934)
+        );
         --warning-container: oklch(70.5% 0.213 47.604);
-        --error: #fe728a;
+        --error: light-dark(#fe728a, #ea647a);
 
-        --primary-muted: color-mix(in srgb, var(--primary) 8%, var(--surface));
+        --primary-muted-strength: 8%;
+        --surface-container-strength: 96%;
+
+        --primary-muted: color-mix(in srgb,
+                var(--primary) var(--primary-muted-strength),
+                var(--surface));
         --surface-container: color-mix(in srgb,
-                var(--surface) 96%,
+                var(--surface) var(--surface-container-strength),
                 var(--on-surface));
     }
 
     .dark {
-        --primary: #d94b68;
-        --on-primary: #ffffff;
-        --primary-container: #5c1a26;
-        --secondary: #3898c6;
-        --tertiary: #cdae3d;
-        --background: #1c1a1b;
-        --on-background: #f4f0f1;
-        --surface: #262325;
-        --on-surface: #f4f0f1;
-
-        --success: #4cc785;
-        --warning: oklch(75% 0.183 55.934);
-        --error: #ea647a;
-
-        --primary-muted: color-mix(in srgb, var(--primary) 12%, var(--surface));
-        --surface-container: color-mix(in srgb,
-                var(--surface) 94%,
-                var(--on-surface));
+        --primary-muted-strength: 12%;
+        --surface-container-strength: 94%;
     }
 
     html {
@@ -62,6 +55,19 @@
         scrollbar-gutter: stable;
         scrollbar-width: thin;
         scrollbar-color: color-mix(in srgb, var(--primary) 90%, transparent) transparent;
+    }
+}
+
+/* 禁止用于正文容器：元素离屏后标题不参与布局，TOC 的可见性观察随之失效 */
+@layer utilities {
+    .cv-auto {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 18rem;
+    }
+
+    .cv-auto-tall {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 26rem;
     }
 }
 

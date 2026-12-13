@@ -4,7 +4,7 @@
     >
         <header class="text-center mb-12">
             <h1
-                class="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl"
+                class="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl text-balance"
             >
                 {{ t("menu.archive") }}
             </h1>

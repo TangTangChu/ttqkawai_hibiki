@@ -7,10 +7,10 @@
             <span class="code-block-lang">{{ languageDisplay }}</span>
             <button
                 class="code-copy-btn"
+                :class="{ copied }"
                 type="button"
                 :title="t('common.action.copy')"
-                :data-code="encodedCode"
-                data-code-encoding="uri"
+                @click="copy"
             >
                 <svg
                     class="copy-icon"
@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 
 const { t } = useI18n();
 
@@ -111,7 +111,35 @@ const showLineNumbers = computed(() => {
 const languageDisplay = computed(
     () => props.language || props.filename || t("common.label.plainText"),
 );
-const encodedCode = computed(() => encodeURIComponent(props.code || ""));
+
+const COPIED_DURATION_MS = 2000;
+
+const copied = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
+const copy = async (): Promise<void> => {
+    const code = props.code ?? "";
+    if (!code) return;
+
+    try {
+        await navigator.clipboard.writeText(code);
+    } catch (error) {
+        console.error("复制失败:", error);
+        return;
+    }
+
+    copied.value = true;
+    if (copiedTimer) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+        copied.value = false;
+        copiedTimer = null;
+    }, COPIED_DURATION_MS);
+};
+
+onUnmounted(() => {
+    if (copiedTimer) clearTimeout(copiedTimer);
+});
+
 const preClasses = computed(() => {
     return [
         props.class || "",

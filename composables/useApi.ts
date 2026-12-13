@@ -31,11 +31,22 @@ interface CmsEnvelope<T> {
     meta?: ApiMeta;
 }
 
-interface ApiError {
-    status: number;
-    name: string;
-    message: string;
-    details: Record<string, unknown>;
+/** CMS 请求错误：携带 HTTP 状态码与后端 details，供 ErrorDisplay 直接渲染。 */
+export class ApiError extends Error {
+    readonly status: number;
+    readonly details: Record<string, unknown>;
+
+    constructor(
+        status: number,
+        message: string,
+        name = "ApiError",
+        details: Record<string, unknown> = {},
+    ) {
+        super(message);
+        this.name = name;
+        this.status = status;
+        this.details = details;
+    }
 }
 
 const isCmsEnvelope = <T>(value: unknown): value is CmsEnvelope<T> => {
@@ -45,22 +56,15 @@ const isCmsEnvelope = <T>(value: unknown): value is CmsEnvelope<T> => {
 };
 
 const normalizeError = (err: unknown): ApiError => {
-    const fallback: ApiError = {
-        status: 500,
-        name: "UnknownError",
-        message: "Unknown error occurred",
-        details: {},
-    };
-
-    if (typeof err !== "object" || err === null) return fallback;
-    const e = err as Partial<ApiError>;
-    return {
-        status: e.status ?? 500,
-        name: e.name ?? "UnknownError",
-        message: e.message ?? "Unknown error occurred",
-        details: e.details ?? {},
-    };
+    if (err instanceof ApiError) return err;
+    if (err instanceof Error) {
+        return new ApiError(500, err.message, err.name);
+    }
+    return new ApiError(500, "Unknown error occurred", "UnknownError");
 };
+
+const isAbortError = (err: unknown): boolean =>
+    err instanceof DOMException && err.name === "AbortError";
 
 export function useApi<T>(
     initial?: {
@@ -100,22 +104,23 @@ export function useApi<T>(
     let activeController: AbortController | null = null;
     let requestId = 0;
 
-    const fetchData = (
+    const fetchData = async (
         endpoint: string,
         options: RequestInit = {},
     ): Promise<void> => {
         requestId += 1;
         const currentId = requestId;
-        if (activeController) {
-            activeController.abort();
-        }
-        activeController = new AbortController();
+        activeController?.abort();
+        const controller = new AbortController();
+        activeController = controller;
 
         response.value.loading = true;
         response.value.error = null;
 
-        // 带 body 的请求才发 Content-Type
-        const headers: Record<string, string> = {};
+        const headers: Record<string, string> = Object.assign(
+            {},
+            options.headers,
+        );
         if (options.body !== undefined) {
             headers["Content-Type"] = "application/json";
         }
@@ -123,73 +128,53 @@ export function useApi<T>(
             headers["User-Agent"] = requestUserAgent;
         }
 
-        return fetch(
-            `${baseURL}${endpoint}`,
-            Object.assign({}, options, {
-                signal: activeController.signal,
-                headers: Object.assign(headers, options.headers),
-            }),
-        )
-            .then((res) => {
-                if (!res.ok) {
-                    let errorData: ErrorResponse;
-                    try {
-                        return res.json().then((data) => {
-                            errorData = data;
-                            throw {
-                                status: res.status,
-                                name: errorData.name || "ApiError",
-                                message:
-                                    errorData.message ||
-                                    `API request failed with status ${res.status}`,
-                                details: errorData.details || {},
-                            };
-                        });
-                    } catch {
-                        throw {
-                            status: res.status,
-                            name: "ApiError",
-                            message: res.statusText,
-                            details: {},
-                        };
-                    }
+        try {
+            const res = await fetch(
+                `${baseURL}${endpoint}`,
+                Object.assign({}, options, {
+                    signal: controller.signal,
+                    headers,
+                }),
+            );
+
+            if (!res.ok) {
+                const body = (await res
+                    .json()
+                    .catch(() => null)) as ErrorResponse | null;
+                throw new ApiError(
+                    res.status,
+                    body?.message ||
+                        `API request failed with status ${res.status}`,
+                    body?.name || "ApiError",
+                    body?.details ?? {},
+                );
+            }
+
+            const payload: unknown = await res.json();
+            if (currentId !== requestId) return;
+
+            if (isCmsEnvelope<T>(payload)) {
+                if (payload.code !== 200) {
+                    throw new ApiError(
+                        res.status,
+                        payload.message ||
+                            `API request failed with status ${payload.code}`,
+                    );
                 }
+                response.value.data = payload.data;
+                response.value.meta = payload.meta;
+                return;
+            }
 
-                return res.json().then((payload: unknown) => {
-                    if (currentId !== requestId) return;
-
-                    if (isCmsEnvelope<T>(payload)) {
-                        if (payload.code !== 200) {
-                            throw {
-                                status: res.status,
-                                name: "ApiError",
-                                message:
-                                    payload.message ||
-                                    `API request failed with status ${payload.code}`,
-                                details: {},
-                            };
-                        }
-                        response.value.data = payload.data;
-                        response.value.meta = payload.meta;
-                        return;
-                    }
-
-                    response.value.data = payload as T;
-                });
-            })
-            .catch((err) => {
-                if (
-                    (err instanceof Object &&
-                        (err as Record<string, unknown>).name) === "AbortError"
-                )
-                    return;
-                response.value.error = normalizeError(err);
-            })
-            .finally(() => {
-                if (currentId === requestId) {
-                    response.value.loading = false;
-                }
-            });
+            response.value.data = payload as T;
+        } catch (err) {
+            if (isAbortError(err)) return;
+            response.value.error = normalizeError(err);
+        } finally {
+            if (currentId === requestId) {
+                response.value.loading = false;
+            }
+        }
     };
 
     const get = (endpoint: string): Promise<void> =>

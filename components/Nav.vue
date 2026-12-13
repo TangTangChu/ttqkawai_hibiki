@@ -309,12 +309,13 @@ const overflowLinks = computed(() => menu.slice(visibleCount.value));
 
 const easeOutCubic = (value: number): number => 1 - Math.pow(1 - value, 3);
 
+const WIDE_QUERY = "(min-width: 768px), (orientation: landscape)";
+let wideQuery: MediaQueryList | null = null;
+
 const updateLayoutMode = (): void => {
     if (!import.meta.client) return;
 
-    isWideLayout.value =
-        window.innerWidth >= 768 ||
-        window.matchMedia("(orientation: landscape)").matches;
+    isWideLayout.value = wideQuery?.matches ?? false;
 
     if (isWideLayout.value) {
         isMobileMenuOpen.value = false;
@@ -348,7 +349,7 @@ const headerStyles = computed((): CSSProperties => {
             ? `color-mix(in srgb, var(--surface) ${Math.round(alphaValue * 100)}%, transparent)`
             : "transparent",
         boxShadow: bgEffect
-            ? "0px 2px 16px 0px rgba(113, 93, 84, 0.06)"
+            ? "var(--shadow-float, 0px 2px 16px 0px rgba(113, 93, 84, 0.06))"
             : "none",
         backdropFilter: bgEffect ? "blur(12px)" : "none",
         WebkitBackdropFilter: bgEffect ? "blur(12px)" : "none",
@@ -445,8 +446,10 @@ const recomputeOverflow = async (): Promise<void> => {
 
 onMounted(() => {
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", scheduleRecompute);
-    window.addEventListener("resize", updateLayoutMode);
+
+    // 宽度变化由 centerCol 的 ResizeObserver 观察，此处只监听布局模式切换
+    wideQuery = window.matchMedia(WIDE_QUERY);
+    wideQuery.addEventListener("change", updateLayoutMode);
 
     if (typeof ResizeObserver !== "undefined") {
         ro = new ResizeObserver(scheduleRecompute);
@@ -460,8 +463,8 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener("scroll", handleScroll);
-    window.removeEventListener("resize", scheduleRecompute);
-    window.removeEventListener("resize", updateLayoutMode);
+    wideQuery?.removeEventListener("change", updateLayoutMode);
+    wideQuery = null;
     ro?.disconnect();
     if (scrollRaf) {
         cancelAnimationFrame(scrollRaf);
@@ -529,5 +532,26 @@ watch(
     height: 10px;
     background: transparent;
     z-index: 40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-link-block,
+    .nav-link-block::before,
+    .action-icon-button,
+    .mobile-nav-link {
+        transition: none;
+    }
+}
+
+/* 强制色下 bg-primary/10 被替换为系统色，选中态改用 Highlight 描边 */
+@media (forced-colors: active) {
+    .active-link {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+
+    .nav-link-block::before {
+        display: none;
+    }
 }
 </style>

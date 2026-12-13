@@ -1,6 +1,6 @@
 <template>
     <div
-        class="relative w-full max-w-4xl mx-auto overflow-hidden rounded-2xl bg-surface-variant/30 flex flex-col md:flex-row gap-8 p-6 md:p-8 transition-all duration-300"
+        class="relative w-full max-w-4xl mx-auto overflow-hidden rounded-2xl bg-surface-variant/30 flex flex-col md:flex-row gap-8 p-6 md:p-8 transition-all duration-300 cv-auto-tall"
     >
         <div
             class="relative shrink-0 w-full md:w-80 rounded-xl overflow-hidden flex flex-col gap-2"

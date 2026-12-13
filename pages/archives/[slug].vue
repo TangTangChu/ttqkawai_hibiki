@@ -12,7 +12,7 @@
         <div v-else-if="archive">
             <header class="my-2 text-left">
                 <h1
-                    class="mb-2 text-2xl font-extrabold leading-tight text-on-background sm:text-3xl lg:text-4xl"
+                    class="mb-2 text-2xl font-extrabold leading-tight text-on-background sm:text-3xl lg:text-4xl text-balance"
                 >
                     {{ archive.data?.title || archive.title }}
                 </h1>

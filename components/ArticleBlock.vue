@@ -1,5 +1,5 @@
 <template>
-    <li class="list-none mb-4 block w-full">
+    <li class="list-none mb-4 block w-full cv-auto">
         <NuxtLink
             :to="linkto"
             class="group relative flex w-full flex-col justify-between gap-3 rounded-xl p-4 md:p-6 transition-all duration-200 ease-out before:absolute before:inset-0 before:z-[-1] before:scale-[0.92] before:rounded-2xl before:bg-secondary before:opacity-0 before:backdrop-blur-md before:transition-all before:duration-200 hover:translate-x-2 hover:before:scale-100 hover:before:opacity-20 dark:hover:before:opacity-40 md:flex-row md:items-center"

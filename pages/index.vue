@@ -9,7 +9,7 @@
         />
 
         <h1
-            class="mt-8 text-5xl font-extrabold tracking-wide text-primary md:text-7xl"
+            class="mt-8 text-5xl font-extrabold tracking-wide text-primary md:text-7xl text-balance"
         >
             {{ t("site.title") }}
         </h1>

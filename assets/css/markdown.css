@@ -37,7 +37,6 @@
     --alert-bg-opacity: 15%;
 
     /* LIGHT THEME VARIABLES */
-    color-scheme: light;
 
     /* Core Colors */
     --fgColor-default: var(--on-surface);
@@ -133,8 +132,6 @@
 
 /* DARK THEME VARIABLES */
 .dark .markdown-wrapper {
-    color-scheme: dark;
-
     /* Base Opacities */
     --alert-bg-opacity: 10%;
 
@@ -547,6 +544,20 @@
     margin-bottom: 1px;
     font-weight: var(--base-text-weight-semibold, 600);
     line-height: 1.25;
+    text-wrap: balance;
+}
+
+/* header 固定：锚点与 TOC 跳转的落点需扣除其高度 */
+.markdown-wrapper :is(h1, h2, h3, h4, h5, h6)[id] {
+    scroll-margin-top: 6rem;
+}
+
+/* Firefox 未实现 text-wrap: pretty，此时保持默认断行 */
+@supports (text-wrap: pretty) {
+    .markdown-wrapper p,
+    .markdown-wrapper li {
+        text-wrap: pretty;
+    }
 }
 
 .markdown-wrapper h2 {

@@ -37,6 +37,13 @@ export default defineNuxtConfig({
         },
         head: {
             title: "糖糖毬的个人站",
+            script: [
+                {
+                    // 首帧前写入 .dark，避免亮色闪烁；键名与 composables/useTheme.ts 共用
+                    innerHTML:
+                        "(function(){try{if(localStorage.getItem('dark-theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()",
+                },
+            ],
             link: [
                 {
                     rel: "icon",

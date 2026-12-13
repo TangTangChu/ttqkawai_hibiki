@@ -466,4 +466,11 @@ watch(
     opacity: 0;
     transform: translateY(10px) scale(0.95);
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .player-anim-enter-active,
+    .player-anim-leave-active {
+        transition: none;
+    }
+}
 </style>
