@@ -118,7 +118,7 @@
             </div>
 
             <AnriDrawer
-                v-model:show="isMobileDrawerOpen"
+                v-model="isMobileDrawerOpen"
                 :title="t('common.label.toc')"
             >
                 <ArchiveSidebar
