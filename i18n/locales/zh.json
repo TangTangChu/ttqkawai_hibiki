@@ -49,6 +49,10 @@
             "next": "下一张",
             "zoom": "滚轮缩放",
             "pan": "滚轮上下滑动"
+        },
+        "gamepad": {
+            "connected": "已接入手柄",
+            "disconnected": "手柄已断开"
         }
     },
     "menu": {

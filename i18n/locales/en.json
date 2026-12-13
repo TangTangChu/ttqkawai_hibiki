@@ -49,6 +49,10 @@
             "next": "Next image",
             "zoom": "Wheel to zoom",
             "pan": "Wheel to pan"
+        },
+        "gamepad": {
+            "connected": "Gamepad connected",
+            "disconnected": "Gamepad disconnected"
         }
     },
     "menu": {

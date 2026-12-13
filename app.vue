@@ -1,11 +1,25 @@
 <script setup lang="ts">
 import { useHead } from "#imports";
 import { useI18n } from "vue-i18n";
-import { provideAnriLabels } from "anri-ui";
+import { provideAnriLabels, useGamepadNavigation, useToast } from "anri-ui";
 import { SITE_NAME } from "~/utils/seo";
 
 const { t, locale, locales } = useI18n();
 const config = useRuntimeConfig();
+
+const { showToast } = useToast();
+const { connected } = useGamepadNavigation();
+
+watch(connected, (attached) => {
+    showToast(
+        attached ? "succ" : "info",
+        t(
+            attached
+                ? "common.gamepad.connected"
+                : "common.gamepad.disconnected",
+        ),
+    );
+});
 
 // anri-ui 组件的内置文案统一取站点语言包，随 locale 切换自动更新。
 provideAnriLabels(
